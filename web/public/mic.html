@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#09111f" />
+    <title>麦克风测试 · 雾隐村</title>
+    <link rel="icon" href="/mark.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+        color: #f5f1e9;
+        background: #090f1c;
+        --gold: #f0d29c;
+        --dim: #bbc6db;
+        --stroke: #a6bad033;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background:
+          linear-gradient(#060b1780, #060b17bd),
+          url(/art/village.webp) center/cover fixed;
+        padding: 24px 14px;
+      }
+      main {
+        width: min(100%, 530px);
+        background: linear-gradient(143deg, #18243af7, #0b1425f7);
+        box-shadow: 0 25px 80px #0007;
+        border: 1px solid #efd19055;
+        border-radius: 20px;
+        padding: clamp(20px, 5vw, 38px);
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        font:
+          700 19px 'Songti SC',
+          serif;
+        color: var(--gold);
+        justify-content: flex-start;
+        letter-spacing: 0.12em;
+      }
+      header img {
+        width: 30px;
+      }
+      h1 {
+        font:
+          700 30px 'Songti SC',
+          serif;
+        letter-spacing: 0.08em;
+        margin: 18px 0 10px;
+      }
+      p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      select,
+      button {
+        color: inherit;
+        font: inherit;
+        min-height: 48px;
+        border-radius: 9px;
+        cursor: pointer;
+        border: 1px solid var(--stroke);
+        background: #0b1324;
+        padding: 0 12px;
+      }
+      select {
+        width: 100%;
+        margin: 7px 0 10px;
+        text-overflow: ellipsis;
+      }
+      label {
+        display: block;
+        margin-top: 20px;
+        font-size: 14px;
+      }
+      button {
+        flex: 1;
+        font-weight: 600;
+        letter-spacing: 0.055em;
+        white-space: nowrap;
+      }
+      button:disabled {
+        opacity: 0.47;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      #record {
+        background: linear-gradient(155deg, #fae5bd, #e8bb75);
+        color: #21190f;
+      }
+      #record.live {
+        background: #f19f94;
+        color: #330e0b;
+      }
+      #play {
+        color: var(--gold);
+      }
+      #level {
+        position: relative;
+        height: 16px;
+        border-radius: 3px;
+        overflow: hidden;
+        background: #344259;
+        margin: 9px 0;
+      }
+      #level:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(2.5% - 3px),
+          #111c30 calc(2.5% - 3px) 2.5%
+        );
+      }
+      #fill {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #5cc8bb, #7cdbac 64%, #f4cf82 83%, #ff8273);
+        clip-path: inset(0 100% 0 0);
+        transition: clip-path 0.07s linear;
+      }
+      #state {
+        color: var(--gold);
+        font-size: 15px;
+      }
+      #time {
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+        color: var(--dim);
+      }
+      #tip {
+        min-height: 50px;
+        margin: 7px 0 8px;
+        overflow-wrap: anywhere;
+      }
+      #result {
+        padding: 15px 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      small {
+        font-size: 13px;
+        display: block;
+        color: var(--dim);
+        border-top: 1px solid var(--stroke);
+        padding-top: 14px;
+        margin-top: 19px;
+      }
+      #clear {
+        display: block;
+        min-height: 42px;
+        padding: 0;
+        font-size: 14px;
+        background: none;
+        border: none;
+        color: var(--gold);
+        margin-left: auto;
+      }
+      #clear[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="/mark.svg" alt="" />雾隐村</header>
+      <h1>麦克风测试</h1>
+      <p>点击开始，允许麦克风权限，试着说一句</p>
+      <div style="margin-top: 6px">“我是六号玩家，今天我投三号。”</div>
+      <label for="device">输入设备</label>
+      <select id="device">
+        <option value="">系统默认麦克风</option>
+      </select>
+      <div class="row">
+        <strong id="state" role="status">等待试麦</strong><span id="time">0.0 / 10 秒</span>
+      </div>
+      <div
+        id="level"
+        role="meter"
+        aria-label="当前输入音量"
+        aria-valuenow="0"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div id="fill"></div>
+      </div>
+      <p id="tip">说话时观察音量条。停止后点「回放录音」听听是否清楚。</p>
+      <div class="row"><button id="record">开始试麦</button><button disabled id="play">回放录音</button></div>
+      <p id="result" aria-live="polite"></p>
+      <button id="clear" hidden>清除录音</button>
+      <small
+        >最长录制 10 秒，切换标签页会停止。录音仅用于本机回放和中文识别，不发送给 Codex
+        或其他玩家。关闭页面或清除后即释放。</small
+      >
+    </main>
+    <script src="/mic.js" defer></script>
+  </body>
+</html>
